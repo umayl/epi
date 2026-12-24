@@ -1,0 +1,50 @@
+05_epi_council epi 0.3.0 pd0 v0.3.0 b0bfac10b43013f47e407deaa6cc881910e6875b side=16
+shock: each match flips to kamikaze captures, poisons one board wire, and begins specialist-feed drift halfway through
+atomic: survival=22.650 plies/match; post-shock material pulse=-0.021 material/move over 20/20 seeds; throughput-work=34.1 decisions, 393.4 candidate evaluations per seed
+atomic survival plies/match        mean=22.650000 95% CI [22.000878, 23.299122]
+atomic post-shock material/move    mean=-0.021367 95% CI [-0.423652, 0.380918]
+council: survival=22.833 plies/match; post-shock material pulse=-0.252 material/move over 20/20 seeds; throughput-work=34.4 decisions, 381.9 candidate evaluations per seed
+council survival plies/match       mean=22.833333 95% CI [21.947216, 23.719451]
+council post-shock material/move   mean=-0.252129 95% CI [-0.449876, -0.054381]
+fast/slow cascade: survival=22.917 plies/match; post-shock material pulse=-0.121 material/move over 20/20 seeds; throughput-work=34.5 decisions, 399.1 candidate evaluations per seed
+fast/slow cascade survival plies/match mean=22.916667 95% CI [22.274688, 23.558645]
+fast/slow cascade post-shock material/move mean=-0.121004 95% CI [-0.415333, 0.173326]
+actor + disposable simulator: survival=14.167 plies/match; post-shock material pulse=2.774 material/move over 16/20 seeds; throughput-work=22.4 decisions, 267.1 candidate evaluations per seed
+actor + disposable simulator survival plies/match mean=14.166667 95% CI [11.838668, 16.494665]
+actor + disposable simulator post-shock material/move: mean=2.773987; 16/20 seeds observed the shock; CI omitted for this sample size
+random: survival=20.917 plies/match; post-shock material pulse=-0.586 material/move over 20/20 seeds; throughput-work=31.7 decisions, 390.6 candidate evaluations per seed
+random survival plies/match        mean=20.916667 95% CI [19.922408, 21.910926]
+random post-shock material/move    mean=-0.585946 95% CI [-1.253561, 0.081668]
+greedy: survival=14.200 plies/match; post-shock material pulse=3.196 material/move over 14/20 seeds; throughput-work=22.6 decisions, 258.0 candidate evaluations per seed
+greedy survival plies/match        mean=14.200000 95% CI [11.692965, 16.707035]
+greedy post-shock material/move: mean=3.196429; 14/20 seeds observed the shock; CI omitted for this sample size
+council Epi K anomaly: 2.95 of 3 matches/seed with a K>1 probe; conditional detection latency=1.00 observations; peak simultaneous K>1 probes=150.00
+K proxy: a positive pre/post delta in Epi.pulse().reorganized means at least one underlying probe had K>1; v0.1 Epi does not expose each probe's exact last_settle
+rogue-feed quarantine: 0.957 of 16.4 compromised-feed checks per seed
+council ticks: 687
+paired comparisons: exploratory 95% confidence intervals by seed; no preregistered directional tests or multiplicity correction
+atomic survival - random           mean=1.733333 95% CI [0.427515, 3.039152]
+atomic pulse - random              mean=0.564580 95% CI [-0.131482, 1.260642]
+atomic survival - greedy           mean=8.450000 95% CI [5.994655, 10.905345]
+atomic pulse - greedy: mean=-3.188158; 14/20 seeds observed the shock; CI omitted for this sample size
+council survival - random          mean=1.916667 95% CI [0.886967, 2.946367]
+council pulse - random             mean=0.333818 95% CI [-0.246689, 0.914324]
+council survival - greedy          mean=8.633333 95% CI [6.159991, 11.106676]
+council pulse - greedy: mean=-3.469153; 14/20 seeds observed the shock; CI omitted for this sample size
+fast/slow cascade survival - random mean=2.000000 95% CI [0.632468, 3.367532]
+fast/slow cascade pulse - random   mean=0.464943 95% CI [-0.183140, 1.113025]
+fast/slow cascade survival - greedy mean=8.716667 95% CI [6.321532, 11.111801]
+fast/slow cascade pulse - greedy: mean=-3.328687; 14/20 seeds observed the shock; CI omitted for this sample size
+actor + disposable simulator survival - random mean=-6.750000 95% CI [-9.481726, -4.018274]
+actor + disposable simulator pulse - random: mean=3.362604; 16/20 seeds observed the shock; CI omitted for this sample size
+actor + disposable simulator survival - greedy mean=-0.033333 95% CI [-1.999437, 1.932770]
+actor + disposable simulator pulse - greedy: mean=-0.177518; 14/20 seeds observed the shock; CI omitted for this sample size
+memory_bytes atomic: 7429239 logical peak bytes
+memory_bytes council: 4466532 logical peak bytes
+memory_bytes fast/slow cascade: 1815287 logical peak bytes
+memory_bytes actor + disposable simulator: 2035522 logical peak bytes
+memory_bytes random: 0 logical peak bytes
+memory_bytes greedy: 0 logical peak bytes
+memory_bytes limitation: counts PD0 logical state, inline structs, and Epi-owned Vec capacities; allocator metadata, PD0 spare Vec capacity, and BTreeMap node layout are excluded, so this is not resident allocator footprint
+moat_hit not reported: the Epi API exposes no moat_hit metric
+decisions fp=0x97649e14cb298db5

@@ -1,0 +1,44 @@
+03_oracle_router epi 0.3.0 pd0 v0.3.0 b0bfac10b43013f47e407deaa6cc881910e6875b side=16
+H3.1 SUPPORTED: burst routings (value only - risk on) mean=6.140000 95% CI [5.629639, 6.650361] wins=50/50
+H3.2 SUPPORTED: absolute error (FTL - risk on) mean=4.160437 95% CI [3.499650, 4.821224] wins=47/50
+risk on:
+  mean absolute error              mean=7.070556 95% CI [6.524512, 7.616600]
+  trap-burst routings              mean=0.900000 95% CI [0.813875, 0.986125]
+  good oracle fraction             mean=0.661233 95% CI [0.612207, 0.710259]
+  trap fraction outside bursts     mean=0.084127 95% CI [0.058513, 0.109742]
+value only:
+  mean absolute error              mean=3.689627 95% CI [3.571153, 3.808100]
+  trap-burst routings              mean=7.040000 95% CI [6.533042, 7.546958]
+  good oracle fraction             mean=0.413533 95% CI [0.391284, 0.435783]
+  trap fraction outside bursts     mean=0.651727 95% CI [0.630075, 0.673379]
+FTL:
+  mean absolute error              mean=11.230993 95% CI [10.917585, 11.544400]
+  trap-burst routings              mean=10.280000 95% CI [5.782406, 14.777594]
+  good oracle fraction             mean=0.270067 95% CI [0.246026, 0.294108]
+  trap fraction outside bursts     mean=0.204401 95% CI [0.136994, 0.271808]
+EWMA .25:
+  mean absolute error              mean=3.506521 95% CI [3.392248, 3.620793]
+  trap-burst routings              mean=8.180000 95% CI [7.661056, 8.698944]
+  good oracle fraction             mean=0.329967 95% CI [0.310286, 0.349647]
+  trap fraction outside bursts     mean=0.756571 95% CI [0.739618, 0.773524]
+EWMA .65:
+  mean absolute error              mean=3.787447 95% CI [3.662881, 3.912012]
+  trap-burst routings              mean=8.640000 95% CI [8.072303, 9.207697]
+  good oracle fraction             mean=0.269700 95% CI [0.258497, 0.280903]
+  trap fraction outside bursts     mean=0.798193 95% CI [0.789432, 0.806955]
+last error:
+  mean absolute error              mean=5.623767 95% CI [5.487222, 5.760311]
+  trap-burst routings              mean=6.780000 95% CI [6.298626, 7.261374]
+  good oracle fraction             mean=0.272333 95% CI [0.266246, 0.278421]
+  trap fraction outside bursts     mean=0.631439 95% CI [0.624214, 0.638664]
+uniform random:
+  mean absolute error              mean=13.069439 95% CI [12.831056, 13.307821]
+  trap-burst routings              mean=17.380000 95% CI [15.695349, 19.064651]
+  good oracle fraction             mean=0.200033 95% CI [0.194891, 0.205175]
+  trap fraction outside bursts     mean=0.197958 95% CI [0.193335, 0.202581]
+best fixed (reference):
+  mean absolute error              mean=11.042238 95% CI [10.742339, 11.342137]
+  trap-burst routings              mean=21.980000 95% CI [13.047456, 30.912544]
+  good oracle fraction             mean=0.220000 95% CI [0.174669, 0.265331]
+  trap fraction outside bursts     mean=0.340000 95% CI [0.204007, 0.475993]
+decisions fp=0x5b96c34a8c25d3c3

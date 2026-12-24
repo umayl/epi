@@ -1,0 +1,11 @@
+02_scrambled_room epi 0.3.0 pd0 v0.3.0 b0bfac10b43013f47e407deaa6cc881910e6875b side=16
+H2.1 SUPPORTED: precision@24 (epi - chance) mean=0.636667 95% CI [0.631979, 0.641355] wins=50/50
+H2.2 DESCRIPTIVE (no directional claim): precision@24 (epi - Pearson) mean=-0.007500 95% CI [-0.014947, -0.000053] wins=4/50
+epi precision@24                   mean=0.836667 95% CI [0.831979, 0.841355]
+epi top-1 neighbor                 mean=1.000000 95% CI [1.000000, 1.000000]
+Pearson precision@24               mean=0.844167 95% CI [0.838400, 0.849933]
+Pearson top-1 neighbor             mean=1.000000 95% CI [1.000000, 1.000000]
+plain mean gap precision@24        mean=0.818333 95% CI [0.810859, 0.825807]
+plain mean gap top-1 neighbor      mean=1.000000 95% CI [1.000000, 1.000000]
+chance: precision@24=0.200000 top-1=0.200000
+decisions fp=0xf91647ad7862abb2

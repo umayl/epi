@@ -1,0 +1,20 @@
+01_sabotaged_sensors epi 0.3.0 pd0 v0.3.0 b0bfac10b43013f47e407deaa6cc881910e6875b side=16
+H1.1 SUPPORTED: post RMSE (off - on) mean=0.780696 95% CI [0.576086, 0.985307] wins=42/50
+H1.2 SUPPORTED: exact identification hit rate (chance 1/35) mean=0.860000 95% CI [0.760386, 0.959614] wins=43/50 exact upper-tail p=0.000000000
+RMSE pre bind on                   mean=25.558481 95% CI [23.548017, 27.568945]
+RMSE pre bind off                  mean=25.815292 95% CI [23.726414, 27.904169]
+RMSE pre raw mean                  mean=17.963324 95% CI [16.660430, 19.266218]
+RMSE pre raw median                mean=18.161980 95% CI [16.864456, 19.459505]
+RMSE pre ORACLE                    mean=18.161980 95% CI [16.864456, 19.459505]
+pre honest untrusted               mean=0.428571 95% CI [0.428571, 0.428571]
+RMSE post bind on                  mean=22.223656 95% CI [20.825052, 23.622259]
+RMSE post bind off                 mean=23.004352 95% CI [21.675531, 24.333174]
+RMSE post raw mean                 mean=42.671875 95% CI [40.357652, 44.986099]
+RMSE post raw median               mean=18.781120 95% CI [17.785010, 19.777229]
+RMSE post ORACLE                   mean=18.024178 95% CI [16.940374, 19.107983]
+post honest untrusted              mean=0.052450 95% CI [0.043914, 0.060986]
+post stuck untrusted               mean=0.856400 95% CI [0.823280, 0.889520]
+post drift untrusted               mean=0.974900 95% CI [0.970705, 0.979095]
+post hijack untrusted              mean=0.958900 95% CI [0.945339, 0.972461]
+settled detection: 43/50 seeds, median latency=165.000000
+decisions fp=0x4ba876e6b9e6f454
