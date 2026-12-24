@@ -3,7 +3,7 @@ pub(crate) mod common;
 
 use common::*;
 use epi::{render, Epi, Pulse};
-use std::{fmt::Write, io, thread};
+use std::{fmt::Write, io};
 
 const NAME: &str = "04_minichess";
 const WIDTH: usize = 5;
@@ -419,54 +419,16 @@ fn evaluate_seed(cfg: &RunCfg, seed: u64, fp: &mut Fingerprint) -> SeedScore {
 }
 
 pub fn run(cfg: &RunCfg) -> String {
-    let workers = thread::available_parallelism().map_or(1, |count| count.get());
-    run_with_workers(cfg, workers)
+    run_with_workers(cfg, workers())
 }
 
 fn run_with_workers(cfg: &RunCfg, workers: usize) -> String {
     assert_eq!(moves(&START, 1).len(), 7);
     assert_eq!(moves(&START, -1).len(), 7);
-    let seed_count = (cfg.seeds.end - cfg.seeds.start) as usize;
     let mut fp = Fingerprint::new();
-    let scores: Vec<_> = if workers <= 1 {
-        cfg.seeds
-            .clone()
-            .map(|seed| evaluate_seed(cfg, seed, &mut fp))
-            .collect()
-    } else {
-        let workers = workers.min(seed_count);
-        let mut results = thread::scope(|scope| {
-            let handles: Vec<_> = (0..workers)
-                .map(|worker| {
-                    scope.spawn(move || {
-                        cfg.seeds
-                            .clone()
-                            .skip(worker)
-                            .step_by(workers)
-                            .map(|seed| {
-                                let mut recorder = Fingerprint::recorder();
-                                let score = evaluate_seed(cfg, seed, &mut recorder);
-                                (score, recorder)
-                            })
-                            .collect::<Vec<_>>()
-                    })
-                })
-                .collect();
-            handles
-                .into_iter()
-                .flat_map(|handle| handle.join().expect("seed worker panicked"))
-                .collect::<Vec<_>>()
-        });
-        // Fold decisions and statistics in the same seed order as the serial run.
-        results.sort_by_key(|(score, _)| score.seed);
-        results
-            .into_iter()
-            .map(|(score, recorder)| {
-                fp.replay(recorder);
-                score
-            })
-            .collect()
-    };
+    let scores = par_seeds(cfg.seeds.clone(), workers, &mut fp, |seed, fp| {
+        evaluate_seed(cfg, seed, fp)
+    });
     let phase = if cfg.reduced() { 2 } else { 30 };
     let mut out = header(NAME);
     let win = if cfg.reduced() { 1 } else { 5 };

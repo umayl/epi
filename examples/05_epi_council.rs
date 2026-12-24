@@ -3,7 +3,7 @@ pub(crate) mod common;
 
 use common::*;
 use epi::Epi;
-use std::{fmt::Write, io, thread, time::Instant};
+use std::{fmt::Write, io, time::Instant};
 
 const NAME: &str = "05_epi_council";
 const WIDTH: usize = 5;
@@ -636,7 +636,6 @@ fn play_match(
 
 #[derive(Clone, Copy)]
 struct SeedResult {
-    seed: u64,
     scores: [PolicyScore; 6],
     k_events: u64,
     k_latency: u64,
@@ -680,7 +679,6 @@ fn evaluate_seed(cfg: &RunCfg, seed: u64, fp: &mut Fingerprint) -> SeedResult {
             .max(policies[index].memory_bytes())
     });
     SeedResult {
-        seed,
         scores,
         k_events,
         k_latency,
@@ -693,8 +691,7 @@ fn evaluate_seed(cfg: &RunCfg, seed: u64, fp: &mut Fingerprint) -> SeedResult {
 
 pub fn run(cfg: &RunCfg) -> String {
     let started = Instant::now();
-    let workers = thread::available_parallelism().map_or(1, |count| count.get());
-    let report = run_with_workers(cfg, workers);
+    let report = run_with_workers(cfg, workers());
     if !cfg.reduced() {
         let ticks = report
             .lines()
@@ -735,46 +732,10 @@ fn metric_when_observed(out: &mut String, name: &str, values: &[Option<f64>]) {
 
 fn run_with_workers(cfg: &RunCfg, workers: usize) -> String {
     let matches_per_seed = if cfg.reduced() { 1 } else { 3 };
-    let seed_count = (cfg.seeds.end - cfg.seeds.start) as usize;
     let mut fp = Fingerprint::new();
-    let results: Vec<_> = if workers <= 1 || seed_count <= 1 {
-        cfg.seeds
-            .clone()
-            .map(|seed| evaluate_seed(cfg, seed, &mut fp))
-            .collect()
-    } else {
-        let workers = workers.min(seed_count);
-        let mut batches = thread::scope(|scope| {
-            let handles: Vec<_> = (0..workers)
-                .map(|worker| {
-                    scope.spawn(move || {
-                        cfg.seeds
-                            .clone()
-                            .skip(worker)
-                            .step_by(workers)
-                            .map(|seed| {
-                                let mut recorder = Fingerprint::recorder();
-                                let result = evaluate_seed(cfg, seed, &mut recorder);
-                                (result, recorder)
-                            })
-                            .collect::<Vec<_>>()
-                    })
-                })
-                .collect();
-            handles
-                .into_iter()
-                .flat_map(|handle| handle.join().expect("seed worker panicked"))
-                .collect::<Vec<_>>()
-        });
-        batches.sort_by_key(|(result, _)| result.seed);
-        batches
-            .into_iter()
-            .map(|(result, recorder)| {
-                fp.replay(recorder);
-                result
-            })
-            .collect()
-    };
+    let results = par_seeds(cfg.seeds.clone(), workers, &mut fp, |seed, fp| {
+        evaluate_seed(cfg, seed, fp)
+    });
 
     let mut out = header(NAME);
     let avg = |get: &dyn Fn(&SeedResult) -> f64| mean(&results.iter().map(get).collect::<Vec<_>>());

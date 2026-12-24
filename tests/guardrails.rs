@@ -19,7 +19,7 @@ fn pd0_is_pinned_and_parallel_dependencies_are_opt_in() {
     assert_eq!(
         entries,
         [
-            "pd0 = { git = 'https://github.com/umayl/pd0', tag = 'v0.4.0' }",
+            "pd0 = { git = 'https://github.com/umayl/pd0', rev = 'b5727b8c854498c0951d87c91521bb28a5e8c305' }",
             "rayon = { version = \"=1.10.0\", optional = true }",
             "rayon-core = { version = \"=1.12.1\", optional = true }"
         ]
@@ -43,7 +43,9 @@ fn pd0_is_pinned_and_parallel_dependencies_are_opt_in() {
         .iter()
         .find(|package| package.contains("name = \"pd0\""))
         .expect("pd0 lock entry");
-    assert!(pd0.contains("source = \"git+https://github.com/umayl/pd0?tag=v0.4.0#"));
+    assert!(pd0.contains(
+        "source = \"git+https://github.com/umayl/pd0?rev=b5727b8c854498c0951d87c91521bb28a5e8c305#b5727b8c854498c0951d87c91521bb28a5e8c305\""
+    ));
     let epi = packages
         .iter()
         .find(|package| package.contains("name = \"epi\""))

@@ -65,6 +65,60 @@ reduced_test!(oracle_router, ex03);
 reduced_test!(minichess, ex04);
 
 #[test]
+fn report_headers_identify_the_registered_experiments() {
+    for name in [
+        "01_sabotaged_sensors",
+        "02_scrambled_room",
+        "03_oracle_router",
+        "04_minichess",
+        "05_epi_council",
+    ] {
+        let report = std::fs::read_to_string(format!("results/{name}.txt")).unwrap();
+        assert_eq!(
+            ex01::common::header(name),
+            report.split_inclusive('\n').next().unwrap()
+        );
+    }
+}
+
+#[cfg(feature = "parallel")]
+#[test]
+fn seed_workers_share_the_callers_rayon_pool() {
+    use ex01::common::{par_seeds, workers, Fingerprint};
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(2)
+        .build()
+        .unwrap();
+    pool.install(|| {
+        assert_eq!(workers(), pool.current_num_threads());
+        par_seeds(100..113, workers(), &mut Fingerprint::new(), |_, _| {
+            assert!(pool.current_thread_index().is_some());
+        });
+    });
+}
+
+#[test]
+fn seed_workers_fold_results_and_decisions_in_seed_order() {
+    use ex01::common::{par_seeds, Fingerprint};
+    let run = |workers| {
+        let mut fp = Fingerprint::new();
+        let values = par_seeds(100..113, workers, &mut fp, |seed, fp| {
+            let spin = (113 - seed) * 20_000;
+            let value = (0..spin).fold(seed, |acc, k| acc.rotate_left(5) ^ k);
+            fp.key(seed);
+            fp.key(value);
+            (seed, value)
+        });
+        let mut report = String::new();
+        fp.report(&mut report);
+        (values, report)
+    };
+    let serial = run(1);
+    assert!(serial.0.iter().map(|&(seed, _)| seed).eq(100..113));
+    assert_eq!(run(4), serial);
+}
+
+#[test]
 fn epi_council() {
     use ex05::common::{RunCfg, Scale};
     let cfg = RunCfg {

@@ -70,10 +70,56 @@ mass and receptivity arrays of one lattice. It is not the size of an Epi instanc
 
 `observe_with_scratch` and `record_outcome_with_scratch` reuse a caller's
 `PD0Scratch` sequentially. `preallocate_bytes` and `preallocate_full` reserve
-space rather than cap growth. The default path is CPU-only and sequential;
-the optional `parallel` feature uses Rayon for independent channel updates.
+space rather than cap growth. The default path is CPU-only and sequential.
+The optional `parallel` feature steps channel and pair probes on Rayon workers
+when a frame moves more of them than there are threads; the results are
+bit-identical to the sequential path.
 `pair_bindings()` streams pair diagnostics in construction order without
 allocating or sorting; `bindings()` retains its original sorted result.
+
+### I.C. Where the speed comes from
+
+Profiles of the five core experiments put 97–99% of the CPU time inside
+`pd0` lattices; Epi's own bookkeeping takes the rest. So the design avoids
+running lattices it does not need, makes each one cheap and runs independent
+ones side by side. All five experiments reproduce their frozen reports
+byte for byte, including the reference versions.
+
+1. **Inside a lattice.** `pd0` keeps mass, pressure, receptivity and flags in
+   separate contiguous arrays. Settling candidates are one bit per cell:
+   counting trailing zeros finds the next cell and `bits &= bits - 1` clears
+   it. Empty cells and full anchors are ruled out for the whole event.
+2. **Across probes.** Every probe of an Epi lives in one structure of arrays
+   (lattices, running bounds and last forecasts) sharing one scratch buffer.
+   A pair probe runs only when an endpoint moved ([IV.A](#iva-how-many-pairs-step)).
+   A changed gap sets its two channels in a 64-bit dirty mask, and ranking
+   recomputes only those rows. Fusion walks the trusted mask the same way.
+   Each key caches its risk ceiling when an outcome arrives, so `choose`
+   reads two numbers per candidate.
+3. **Across cores.** Lattices share no state, and concurrent work never
+   shares a scratch buffer. With `--features parallel`, a wide frame's
+   probes run on Rayon workers before the bookkeeping is applied in pair
+   order. The experiments pull independent seeds from a shared counter
+   and fold the results back in seed order. With `parallel`, seeds and
+   probes share one Rayon pool. If there is at least one seed per worker,
+   each seed steps its probes sequentially. Smaller batches can also
+   split wide frames across the pool.
+
+**Benchmark CPU: Intel Core i5-8400T** (6 cores, 6 threads, 1.70 GHz base).
+Median wall times on Windows, excluding compilation. The core experiments
+used seed workers only; the last row adds probe parallelism in 0.5.1
+([full benchmarks](CHANGELOG.md)).
+
+| Workload | 0.5.0 | 0.5.1 | Speedup |
+|---|---:|---:|---:|
+| 01 Sabotaged sensors | 26.3 s | 3.9 s | 6.8× |
+| 02 Scrambled room | 194.3 s | 35.3 s | 5.5× |
+| 03 Oracle router | 26.4 s | 3.9 s | 6.8× |
+| Flat 256-channel Epi, `parallel` | 4.92 s | 1.24 s | 4.0× |
+
+Total CPU time across the five experiments fell by about a third, almost
+all of it in `pd0`. The larger wall-time gains came from running independent
+seeds on cores that used to sit idle.
 
 ## II. Compositional patterns
 
@@ -163,20 +209,23 @@ the other three readings are zero. The size bound alone cannot rule this out.
 
 ## V. Reproduce
 
-Check out `pd0` beside `epi` as specified in [Cargo.toml](Cargo.toml).
+Cargo fetches `pd0` at the revision pinned in [Cargo.toml](Cargo.toml).
 
 ```sh
 cargo test --release
 cargo test --release --features ablation
-cargo clippy --all-targets --features ablation -- -D warnings
+cargo test --release --features "ablation parallel"
+cargo clippy --all-targets --features "ablation parallel" -- -D warnings
 cargo run --release --example pattern_07_object_segmenter
 cargo run --release --features ablation --example 01_sabotaged_sensors -- --verify
 ```
 
 The `ablation` feature enables the original controlled examples. `--verify`
-compares an example with its frozen report. Repeat with the other four example
-names in [examples](examples/); the reduced tests are not a substitute for those
-full comparisons.
+compares the entire report, including its header, with the frozen bytes.
+The header identifies the original experiment. The running versions, wall
+time and largest end-of-seed `allocated_memory_bytes()` go to stderr.
+Repeat with the other four [examples](examples/) and with
+`--features "ablation parallel"` to check both execution paths.
 
 ## Conclusion
 

@@ -1,6 +1,10 @@
 #![allow(dead_code)] // Each example crate uses a different subset.
 
 use epi::{Binding, Epi, Observation};
+#[cfg(feature = "parallel")]
+use rayon::prelude::*;
+#[cfg(not(feature = "parallel"))]
+use std::thread;
 use std::{
     fmt::Write,
     io,
@@ -32,7 +36,11 @@ impl RunCfg {
 
     #[cfg(feature = "ablation")]
     pub fn epi(&self, channels: usize, bind: bool, risk: bool) -> Epi {
-        Epi::with_ablation(channels, SIDE, bind, risk, self.reduced()).unwrap()
+        let model = Epi::with_ablation(channels, SIDE, bind, risk, self.reduced()).unwrap();
+        #[cfg(feature = "parallel")]
+        let model =
+            model.with_probe_parallelism(self.seeds.end - self.seeds.start < workers() as u64);
+        model
     }
 }
 
@@ -279,13 +287,63 @@ impl Fingerprint {
     }
 }
 
+pub fn workers() -> usize {
+    #[cfg(feature = "parallel")]
+    return rayon::current_num_threads();
+    #[cfg(not(feature = "parallel"))]
+    thread::available_parallelism().map_or(1, |count| count.get())
+}
+
+/// Workers pull seeds from a shared counter and record decisions privately.
+/// Folding in seed order preserves the serial report and fingerprint.
+pub fn par_seeds<T: Send>(
+    seeds: Range<u64>,
+    workers: usize,
+    fp: &mut Fingerprint,
+    eval: impl Fn(u64, &mut Fingerprint) -> T + Sync,
+) -> Vec<T> {
+    let count = (seeds.end - seeds.start) as usize;
+    if workers <= 1 || count <= 1 {
+        return seeds.map(|seed| eval(seed, fp)).collect();
+    }
+    let next = AtomicUsize::new(0);
+    let work = || {
+        let mut out = Vec::new();
+        loop {
+            let k = next.fetch_add(1, Ordering::Relaxed);
+            if k >= count {
+                return out;
+            }
+            let mut recorder = Fingerprint::recorder();
+            let value = eval(seeds.start + k as u64, &mut recorder);
+            out.push((k, value, recorder));
+        }
+    };
+    let jobs = 0..workers.min(count);
+    // Nested probe jobs must share the seed workers, not start a second pool.
+    #[cfg(feature = "parallel")]
+    let mut done: Vec<_> = jobs.into_par_iter().flat_map_iter(|_| work()).collect();
+    #[cfg(not(feature = "parallel"))]
+    let mut done: Vec<_> = thread::scope(|scope| {
+        let handles: Vec<_> = jobs.map(|_| scope.spawn(work)).collect();
+        handles
+            .into_iter()
+            .flat_map(|handle| handle.join().expect("seed worker panicked"))
+            .collect()
+    });
+    done.sort_unstable_by_key(|&(k, ..)| k);
+    done.into_iter()
+        .map(|(_, value, recorder)| {
+            fp.replay(recorder);
+            value
+        })
+        .collect()
+}
+
 pub fn header(example: &str) -> String {
-    // The registered report identifies the reference revision, not the local build.
-    const REFERENCE: &str = "v0.3.0 b0bfac10b43013f47e407deaa6cc881910e6875b";
-    format!(
-        "{example} epi {} pd0 {REFERENCE} side={SIDE}\n",
-        env!("CARGO_PKG_VERSION")
-    )
+    // Both versions identify the registered experiment, not the local build.
+    const REFERENCE: &str = "epi 0.3.0 pd0 v0.3.0 b0bfac10b43013f47e407deaa6cc881910e6875b";
+    format!("{example} {REFERENCE} side={SIDE}\n")
 }
 
 static MAX_SEED_BYTES: AtomicUsize = AtomicUsize::new(0);
@@ -311,7 +369,10 @@ pub fn cli(example: &str, seeds: Range<u64>, run: fn(&RunCfg) -> String) -> io::
         .find(|block| block.lines().any(|line| line == "name = \"pd0\""))
         .and_then(|block| block.lines().find_map(|s| s.strip_prefix("version = ")))
         .expect("pd0 version in Cargo.lock");
-    eprintln!("running pd0 {pd0}; report header identifies the frozen reference");
+    eprintln!(
+        "running epi {} pd0 {pd0}; report header identifies the frozen reference",
+        env!("CARGO_PKG_VERSION")
+    );
     let start = Instant::now();
     let report = run(&RunCfg {
         seeds,

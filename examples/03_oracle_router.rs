@@ -190,8 +190,7 @@ fn score(trace: &[Trace], labels: &[Labels]) -> [Score; 8] {
 pub fn run(cfg: &RunCfg) -> String {
     let steps = if cfg.reduced() { 120 } else { 600 };
     let mut fp = Fingerprint::new();
-    let mut scores = Vec::new();
-    for seed in cfg.seeds.clone() {
+    let scores = par_seeds(cfg.seeds.clone(), workers(), &mut fp, |seed, fp| {
         fp.key(seed);
         let mut env = Environment::new(seed);
         let mut policies = Policies::new(cfg, seed);
@@ -215,8 +214,8 @@ pub fn run(cfg: &RunCfg) -> String {
                 label.good = (label.good + 1) % N;
             }
         }
-        scores.push(score(&trace, &labels));
-    }
+        score(&trace, &labels)
+    });
     let mut out = header(NAME);
     hypothesis(
         &mut out,

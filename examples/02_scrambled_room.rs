@@ -109,8 +109,7 @@ fn score(ranking: &[Pair], truth: &[Pair]) -> [f64; 2] {
 pub fn run(cfg: &RunCfg) -> String {
     let steps = if cfg.reduced() { 150 } else { 1000 };
     let mut fp = Fingerprint::new();
-    let mut scores = Vec::new();
-    for seed in cfg.seeds.clone() {
+    let scores = par_seeds(cfg.seeds.clone(), workers(), &mut fp, |seed, fp| {
         fp.key(seed);
         let mut env = Environment::new(seed);
         let mut epi = cfg.epi(N, true, false);
@@ -133,12 +132,12 @@ pub fn run(cfg: &RunCfg) -> String {
             .filter(|&(i, j)| distance_sq(permutation[i], permutation[j]) == 1)
             .collect();
         assert_eq!(truth.len(), TOP);
-        scores.push([
+        [
             score(&ranking, &truth),
             score(&baselines[0], &truth),
             score(&baselines[1], &truth),
-        ]);
-    }
+        ]
+    });
     let mut out = header(NAME);
     hypothesis(
         &mut out,

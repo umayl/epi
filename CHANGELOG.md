@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.5.1 - 2026-12-24
+
+- Pinned `pd0` to revision `b5727b8` (still `0.4.0`, same API). Its settling loop now keeps candidates as one bit per cell, walks them with trailing-zero counts and rules out empty cells and full anchors for the whole event. Forecasts and settle counts are bit-identical. Its scratch grew from 4,096 to 10,528 bytes at side 16, so each Epi that owns a scratch holds about 6.4 KB more.
+- Cached each key's risk ceiling when its outcome is recorded. `choose` reads two cached numbers per candidate instead of building a map and scanning the risk probe's anchors. Adds 8 bytes per key.
+- With `--features parallel`, pair probes now step on Rayon workers when more pairs move than there are threads, as channel probes already did. Trust and running gaps are then applied in pair order, so results match the sequential path bit for bit, including the error and partial state left by an overflowing gap.
+- `preallocate_bytes` measures a real candidate scratch instead of assuming its size.
+- Examples 01–05 share one seed scheduler. Worker threads pull the next seed from an atomic counter; results and decision fingerprints are folded back in seed order. 01–03 previously ran their seeds sequentially, and 04–05 used a fixed round-robin split.
+- Restored both registered version identifiers in the frozen report header. The running Epi and `pd0` versions go to stderr. `--verify` still checks every byte.
+
+### Recorded runtime and memory
+
+Median of three interleaved release runs per build on a shared Windows host (Intel Core i5-8400T, 6 cores, 6 threads, 1.70 GHz base, rustc 1.99.1), excluding compilation. *pd0 only* is 0.5.0 compiled against the new `pd0`. The core runs used `ablation` without `parallel`. Bytes are the largest end-of-seed `allocated_memory_bytes()`.
+
+| Core workload | 0.5.0 (s) | `pd0` only (s) | 0.5.1 (s) | Speedup | CPU time (s) | Bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| 01 Sabotaged sensors | 26.314 | 16.709 | 3.855 | 6.8× | 23.5 → 15.3 | 778,658 → 791,714 |
+| 02 Scrambled room | 194.337 | 128.421 | 35.304 | 5.5× | 179.7 → 124.2 | 2,613,876 → 2,620,404 |
+| 03 Oracle router | 26.373 | 15.193 | 3.866 | 6.8× | 23.3 → 15.6 | 496,824 → 509,960 |
+| 04 Minichess | 71.334 | 41.098 | 42.427 | 1.7× | 228.3 → 145.4 | 35,055,858 → 35,073,762 |
+| 05 Council | 5.344 | 4.211 | 3.803 | 1.4× | 20.5 → 16.1 | 15,049,017 → 15,102,217 |
+
+The new `pd0` removes about a third of the CPU work. Seed threads turn that into wall-clock time for 01–03; 04 and 05 were already threaded. The host was under other load and single runs of one build varied widely (02 on 0.5.1 took 24.7–52.1 s), so CPU time is the steadier figure.
+
+Pattern examples, median of five runs, 0.5.0 → 0.5.1. Outputs are identical apart from timings and bytes.
+
+| Composition | Flat Epi (s) | Composed (s) | Flat / composed bytes |
+|---|---:|---:|---:|
+| pattern_01 QuadrantTree, 64 | 0.499 → 0.366 | 0.143 → 0.109 | 39,113,220 / 1,194,272 |
+| pattern_01 QuadrantTree, 256 | 4.917 → 3.396 | 0.184 → 0.139 | 617,591,412 / 1,589,184 |
+| pattern_02 CostRouter | 0.0186 → 0.0138 | 0.0307 → 0.0226 | 123,778 / 198,674 |
+| pattern_03 FastSlowCascade | 0.0184 → 0.0137 | 0.0626 → 0.0472 | 123,778 / 461,892 |
+| pattern_04 PeerAudit | 0.0447 → 0.0309 | 0.299 → 0.203 | 348,837 / 951,362 |
+| pattern_05 ElasticEnsemble | 0.0281 → 0.0215 | 0.112 → 0.087 | 180,055 / 726,282 |
+| pattern_06 KeyedPool | 0.0511 → 0.0373 | 0.0489 → 0.0354 | 255,120 / 314,436 |
+| pattern_07 ObjectSegmenter | 0.242 → 0.162 | 0.091 → 0.065 | 39,113,220 / 1,590,512 |
+| pattern_08 RelationTracker | 0.175 → 0.139 | 0.712 → 0.498 | 1,531,624 / 43,094,010 |
+| pattern_09 BackoffTree | 0.367 → 0.256 | 0.111 → 0.084 | 36,668,153 / 726,475 |
+
+Wide flat Epis with `--features parallel` on six threads, same outputs:
+
+| Flat Epi | Sequential (s) | `parallel` (s) | Speedup |
+|---|---:|---:|---:|
+| pattern_01, 64 channels (2,016 pairs) | 0.366 | 0.126 | 2.9× |
+| pattern_01, 256 channels (32,640 pairs) | 3.396 | 1.239 | 2.7× |
+| pattern_07 | 0.162 | 0.061 | 2.7× |
+| pattern_08 | 0.139 | 0.046 | 3.0× |
+
+Against 0.5.0 the 256-channel flat Epi runs 4.0× faster. With `parallel`, examples 01–05 share one Rayon pool instead of adding a second set of seed threads. `RAYON_NUM_THREADS` controls the pool size. When there are enough seeds to occupy the pool, the examples use `with_probe_parallelism(false)` to avoid scheduling nested jobs. Smaller batches can use the same pool for probes.
+
+In a separate check, each full experiment ran once with and once without `parallel`, alternating which build went first. All ten `--verify` runs matched the frozen bytes. Across the five experiments, seed threads alone took 84.8 s wall / 323.2 s CPU and the shared pool took 81.2 s wall / 326.1 s CPU. The wall-time difference is within the variation observed on this host.
+
 ## 0.5.0 - 2026-12-22
 
 - Added `Epi::pair_bindings()` for allocation-free pair-order inspection; `Epi::bindings()` keeps its existing sorted output.

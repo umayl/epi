@@ -1,6 +1,6 @@
 [package]
 name = "epi"
-version = "0.5.0"
+version = "0.5.1"
 edition = "2021"
 rust-version = "1.77"
 description = "A recursive cybernetic design pattern composed from unmodified pd0 lattices"
@@ -9,7 +9,7 @@ license = "MIT"
 readme = "README.md"
 
 [dependencies]
-pd0 = { git = 'https://github.com/umayl/pd0', tag = 'v0.4.0' }
+pd0 = { git = 'https://github.com/umayl/pd0', rev = 'b5727b8c854498c0951d87c91521bb28a5e8c305' }
 rayon = { version = "=1.10.0", optional = true }
 rayon-core = { version = "=1.12.1", optional = true }
 

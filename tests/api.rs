@@ -102,6 +102,7 @@ fn shared_scratch_preserves_results_without_per_epi_scratch_storage() {
 fn parallel_probe_steps_match_sequential_shared_scratch() {
     let channels = rayon::current_num_threads() + 1;
     let mut sequential = Epi::with_resolution(channels, 2).unwrap();
+    let mut seed_worker = sequential.clone().with_probe_parallelism(false);
     let mut parallel = Epi::with_resolution(channels, 2).unwrap();
     let mut scratch = PD0Scratch::default();
 
@@ -109,10 +110,10 @@ fn parallel_probe_steps_match_sequential_shared_scratch() {
         let x: Vec<_> = (0..channels)
             .map(|i| ((i * (tick + 1)) % 7) as f64)
             .collect();
-        assert_eq!(
-            parallel.observe(&x).unwrap(),
-            sequential.observe_with_scratch(&x, &mut scratch).unwrap()
-        );
+        let expected = sequential.observe_with_scratch(&x, &mut scratch).unwrap();
+        assert_eq!(parallel.observe(&x).unwrap(), expected);
+        assert_eq!(seed_worker.observe(&x).unwrap(), expected);
+        assert_eq!(seed_worker.bindings(), sequential.bindings());
         assert_eq!(parallel.bindings(), sequential.bindings());
         assert_eq!(parallel.pulse(), sequential.pulse());
         assert_eq!(
@@ -120,6 +121,33 @@ fn parallel_probe_steps_match_sequential_shared_scratch() {
             sequential.world_forecast().unwrap()
         );
     }
+}
+
+#[cfg(feature = "parallel")]
+#[test]
+fn parallel_pair_overflow_keeps_the_sequential_error_state() {
+    let channels = rayon::current_num_threads() + 2;
+    let mut sequential = Epi::with_resolution(channels, 2).unwrap();
+    let mut parallel = Epi::with_resolution(channels, 2).unwrap();
+    let mut scratch = PD0Scratch::default();
+    // Each channel is finite and steady; only the last pair's gap overflows.
+    let mut x: Vec<_> = (0..channels).map(|i| i as f64).collect();
+    x[channels - 2] = f64::MAX;
+    x[channels - 1] = -f64::MAX;
+    let expected = sequential.observe_with_scratch(&x, &mut scratch);
+    assert!(matches!(
+        expected,
+        Err(EpiError::Pd0(Pd0Error::NonFinite(gap))) if gap.is_infinite()
+    ));
+    assert_eq!(parallel.observe(&x), expected);
+    assert_eq!(parallel.bindings(), sequential.bindings());
+    assert_eq!(parallel.pulse(), sequential.pulse());
+    x[channels - 1] = 0.0;
+    assert_eq!(
+        parallel.observe(&x).unwrap(),
+        sequential.observe_with_scratch(&x, &mut scratch).unwrap()
+    );
+    assert_eq!(parallel.bindings(), sequential.bindings());
 }
 
 #[test]

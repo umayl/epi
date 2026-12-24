@@ -35,7 +35,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
 name = "epi"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "pd0",
  "rayon",
@@ -45,7 +45,7 @@ dependencies = [
 [[package]]
 name = "pd0"
 version = "0.4.0"
-source = "git+https://github.com/umayl/pd0?tag=v0.4.0#ff8a0d5b7496e5d43d44c806477c935051f5faf4"
+source = "git+https://github.com/umayl/pd0?rev=b5727b8c854498c0951d87c91521bb28a5e8c305#b5727b8c854498c0951d87c91521bb28a5e8c305"
 
 [[package]]
 name = "rayon"

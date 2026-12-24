@@ -143,8 +143,7 @@ fn score(trace: &[Trace], levels: &[f64], modes: [usize; 3], flip: usize) -> Sco
 pub fn run(cfg: &RunCfg) -> String {
     let (steps, flip) = if cfg.reduced() { (80, 40) } else { (400, 200) };
     let mut fp = Fingerprint::new();
-    let mut scores = Vec::new();
-    for seed in cfg.seeds.clone() {
+    let scores = par_seeds(cfg.seeds.clone(), workers(), &mut fp, |seed, fp| {
         fp.key(seed);
         let mut env = Environment::new(seed);
         let mut on = cfg.epi(N, true, false);
@@ -174,8 +173,8 @@ pub fn run(cfg: &RunCfg) -> String {
             levels.rotate_left(steps / 3);
             modes = modes.map(|i| (i + 1) % N);
         }
-        scores.push(score(&trace, &levels, modes, flip));
-    }
+        score(&trace, &levels, modes, flip)
+    });
     let mut out = header(NAME);
     hypothesis(
         &mut out,

@@ -234,19 +234,28 @@ impl ProbePool {
         Ok((u - hat).abs())
     }
 
+    /// Steps probes `start + k` for every `Some` input. Probes are independent and pulse counts
+    /// commute, so the result matches the serial loop.
     #[cfg(feature = "parallel")]
-    fn step_parallel(&mut self, xs: &[f64], pulse: &mut LayerPulse) -> Result<(), EpiError> {
+    fn step_parallel(
+        &mut self,
+        start: usize,
+        xs: &[Option<f64>],
+        pulse: &mut LayerPulse,
+    ) -> Result<(), EpiError> {
+        let ids = start..start + xs.len();
         let cells = self.lattices[0].cells();
         let check = self.check;
-        let results = self.lattices[..xs.len()]
+        let results = self.lattices[ids.clone()]
             .par_iter_mut()
-            .zip(self.min_seen[..xs.len()].par_iter_mut())
-            .zip(self.max_seen[..xs.len()].par_iter_mut())
-            .zip(self.last_hat[..xs.len()].par_iter_mut())
+            .zip(self.min_seen[ids.clone()].par_iter_mut())
+            .zip(self.max_seen[ids.clone()].par_iter_mut())
+            .zip(self.last_hat[ids].par_iter_mut())
             .zip(xs.par_iter())
+            .filter_map(|(probe, &x)| Some((probe, x?)))
             .map_init(
                 || PD0Scratch::with_capacity(cells),
-                |scratch, ((((lattice, low_seen), high_seen), last_hat), &x)| {
+                |scratch, ((((lattice, low_seen), high_seen), last_hat), x)| {
                     let bounds = (*low_seen, *high_seen);
                     let bounds = (bounds.0 <= bounds.1).then_some(bounds);
                     let (u, (low, high)) = pd0::normalize(x, bounds)?;
@@ -271,6 +280,20 @@ impl ProbePool {
     fn forecast(&self, id: usize) -> Option<f64> {
         self.bounds(id)
             .map(|(low, high)| low + self.last_hat[id] * (high - low))
+    }
+
+    /// Highest anchored level, or the forecast before any anchor forms.
+    fn ceiling(&self, id: usize) -> Option<f64> {
+        let forecast = self.forecast(id)?;
+        let (low, high) = (self.min_seen[id], self.max_seen[id]);
+        let lattice = &self.lattices[id];
+        let maximum = lattice
+            .anchors()
+            .iter()
+            .zip(lattice.mu())
+            .filter_map(|(&yes, &mu)| yes.then_some(low + mu * (high - low)))
+            .max_by(|&a, &b| ascending(a, b));
+        Some(maximum.unwrap_or(forecast))
     }
 }
 
@@ -374,17 +397,21 @@ struct PairStats {
     steps: u64,
 }
 
+/// The risk probe is always the slot after the value probe. Only `record_outcome` moves it,
+/// so its anchored ceiling is cached there instead of rescanned by every `choose`.
 #[derive(Clone)]
 struct KeyState {
     value: usize,
-    risk: usize,
     outcomes: u64,
+    risk: Option<f64>,
 }
 
 #[derive(Clone)]
 pub struct Epi {
     bind: bool,
     risk: bool,
+    #[cfg(feature = "parallel")]
+    parallel_probes: bool,
     pool: ProbePool,
     pair_start: usize,
     pairs: Vec<PairStats>,
@@ -480,6 +507,8 @@ impl Epi {
         Ok(Self {
             bind,
             risk,
+            #[cfg(feature = "parallel")]
+            parallel_probes: true,
             pool,
             pair_start: 0,
             pairs: Vec::new(),
@@ -512,19 +541,24 @@ impl Epi {
     pub fn preallocate_bytes(&mut self, bytes: usize) -> Result<(), EpiError> {
         let slot =
             self.pool.lattice_bytes() + size_of::<PD0Lattice>() + size_of::<(f64, f64, f64)>();
-        let scratch_bytes = self.pool.scratch.as_ref().map_or_else(
-            || {
-                (self.pool.lattices[0].cells() * 2 * size_of::<i64>())
-                    .saturating_add(size_of::<PD0Scratch>())
-            },
-            |scratch| size_of::<PD0Scratch>() + scratch.allocated_bytes(),
-        );
+        // Measure a real reservation: its buffer set belongs to pd0 and may grow.
+        let candidate = self
+            .pool
+            .scratch
+            .is_none()
+            .then(|| Box::new(PD0Scratch::with_capacity(self.pool.lattices[0].cells())));
+        let scratch_bytes = self
+            .pool
+            .scratch
+            .as_deref()
+            .or(candidate.as_deref())
+            .map_or(0, |scratch| {
+                size_of::<PD0Scratch>() + scratch.allocated_bytes()
+            });
         let has_scratch = self.pool.scratch.is_some();
         let reserve_scratch = !has_scratch && bytes >= scratch_bytes;
         if reserve_scratch {
-            self.pool.scratch = Some(Box::new(PD0Scratch::with_capacity(
-                self.pool.lattices[0].cells(),
-            )));
+            self.pool.scratch = candidate;
         }
         let charged_scratch = has_scratch || reserve_scratch;
         self.pool
@@ -567,6 +601,15 @@ impl Epi {
             + self.keys.len() * (size_of::<u64>() + size_of::<KeyState>())
     }
 
+    /// Set to `false` when independent instances already occupy the pool.
+    /// Probe jobs are enabled by default. `observe_with_scratch` stays sequential.
+    #[cfg(feature = "parallel")]
+    #[must_use]
+    pub fn with_probe_parallelism(mut self, enabled: bool) -> Self {
+        self.parallel_probes = enabled;
+        self
+    }
+
     pub fn observe(&mut self, x: &[f64]) -> Result<Observation, EpiError> {
         if self.pool.scratch.is_none() {
             self.pool.scratch = Some(Box::new(PD0Scratch::default()));
@@ -605,35 +648,25 @@ impl Epi {
         }
         let world_forecast = self.world_forecast()?;
         #[cfg(feature = "parallel")]
+        let allow_parallel =
+            allow_parallel && self.parallel_probes && rayon::current_num_threads() > 1;
+        #[cfg(feature = "parallel")]
         if allow_parallel && x.len() > rayon::current_num_threads() {
-            self.pool.step_parallel(x, &mut self.pulse.probes)?;
+            let inputs: Vec<_> = x.iter().copied().map(Some).collect();
+            self.pool
+                .step_parallel(0, &inputs, &mut self.pulse.probes)?;
         } else {
             for (i, &x) in x.iter().enumerate() {
                 self.pool.step(i, x, &mut self.pulse.probes, scratch)?;
             }
         }
         #[cfg(not(feature = "parallel"))]
-        {
-            let _ = allow_parallel;
-            for (i, &x) in x.iter().enumerate() {
-                self.pool.step(i, x, &mut self.pulse.probes, scratch)?;
-            }
+        for (i, &x) in x.iter().enumerate() {
+            self.pool.step(i, x, &mut self.pulse.probes, scratch)?;
         }
         if self.bind && self.prev_x != x {
             self.preallocate_pairs()?;
-            for (k, (i, j)) in pairs(x.len()).enumerate() {
-                if !self.prev_x.is_empty() && x[i] == self.prev_x[i] && x[j] == self.prev_x[j] {
-                    continue;
-                }
-                let id = self.pair_start + k;
-                self.pool
-                    .step(id, (x[i] - x[j]).abs(), &mut self.pulse.bind, scratch)?;
-                let now = self.pool.forecast(id).expect("observed pair");
-                let pair = &mut self.pairs[k];
-                self.trust.update(i, j, now, pair.steps == 0);
-                pair.sum += now;
-                pair.steps += 1;
-            }
+            self.step_pairs(x, scratch, allow_parallel)?;
             self.trust.rank();
         }
         self.prev_x.clear();
@@ -656,6 +689,78 @@ impl Epi {
 
     pub fn trusted(&self) -> &[bool] {
         &self.trust.trusted
+    }
+
+    /// A pair steps on the first frame and whenever either endpoint changes.
+    fn pair_moved(&self, x: &[f64], i: usize, j: usize) -> bool {
+        self.prev_x.is_empty() || x[i] != self.prev_x[i] || x[j] != self.prev_x[j]
+    }
+
+    fn record_gap(&mut self, k: usize, i: usize, j: usize) {
+        let now = self
+            .pool
+            .forecast(self.pair_start + k)
+            .expect("observed pair");
+        let pair = &mut self.pairs[k];
+        self.trust.update(i, j, now, pair.steps == 0);
+        pair.sum += now;
+        pair.steps += 1;
+    }
+
+    fn step_pairs(
+        &mut self,
+        x: &[f64],
+        scratch: &mut PD0Scratch,
+        allow_parallel: bool,
+    ) -> Result<(), EpiError> {
+        #[cfg(feature = "parallel")]
+        let done = if allow_parallel {
+            self.step_pairs_parallel(x)?
+        } else {
+            0
+        };
+        #[cfg(not(feature = "parallel"))]
+        let done = {
+            let _ = allow_parallel;
+            0
+        };
+        for (k, (i, j)) in pairs(x.len()).enumerate().skip(done) {
+            if self.pair_moved(x, i, j) {
+                let id = self.pair_start + k;
+                self.pool
+                    .step(id, (x[i] - x[j]).abs(), &mut self.pulse.bind, scratch)?;
+                self.record_gap(k, i, j);
+            }
+        }
+        Ok(())
+    }
+
+    /// Steps the moved pairs across Rayon workers and returns how many leading pairs it
+    /// handled. Trust and running gaps are then updated in pair order.
+    #[cfg(feature = "parallel")]
+    fn step_pairs_parallel(&mut self, x: &[f64]) -> Result<usize, EpiError> {
+        let mut gaps: Vec<_> = pairs(x.len())
+            .map(|(i, j)| self.pair_moved(x, i, j).then(|| (x[i] - x[j]).abs()))
+            .collect();
+        // An overflowing gap is rejected before its probe changes. Leave it to the serial
+        // loop so the error and every earlier update match the serial path.
+        if let Some(end) = gaps
+            .iter()
+            .position(|gap| gap.is_some_and(|g| !g.is_finite()))
+        {
+            gaps.truncate(end);
+        }
+        if gaps.iter().flatten().count() <= rayon::current_num_threads() {
+            return Ok(0);
+        }
+        self.pool
+            .step_parallel(self.pair_start, &gaps, &mut self.pulse.bind)?;
+        for ((k, (i, j)), gap) in pairs(x.len()).enumerate().zip(&gaps) {
+            if gap.is_some() {
+                self.record_gap(k, i, j);
+            }
+        }
+        Ok(gaps.len())
     }
 
     /// Pair bindings in construction order without allocating or sorting.
@@ -728,30 +833,44 @@ impl Epi {
         if !y.is_finite() {
             return Err(EpiError::NonFinite { at: 0, x: y });
         }
-        let state = match self.keys.entry(key) {
-            std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+        let value = match self.keys.entry(key) {
+            std::collections::btree_map::Entry::Occupied(entry) => entry.get().value,
             std::collections::btree_map::Entry::Vacant(entry) => {
                 let value = self.pool.claim(2)?;
-                entry.insert(KeyState {
-                    value,
-                    risk: value + 1,
-                    outcomes: 0,
-                })
+                entry
+                    .insert(KeyState {
+                        value,
+                        outcomes: 0,
+                        risk: None,
+                    })
+                    .value
             }
         };
-        if let Some(v) = self.pool.forecast(state.value) {
+        let result = self.step_outcome(value, y, scratch);
+        // Refresh even after an error: the risk probe steps first and may already have moved.
+        let risk = self.pool.ceiling(value + 1);
+        let state = self.keys.get_mut(&key).expect("recorded key");
+        state.risk = risk;
+        state.outcomes += u64::from(result.is_ok());
+        result
+    }
+
+    fn step_outcome(
+        &mut self,
+        value: usize,
+        y: f64,
+        scratch: &mut PD0Scratch,
+    ) -> Result<(), EpiError> {
+        if let Some(v) = self.pool.forecast(value) {
             self.pool
-                .step(state.risk, (y - v).abs(), &mut self.pulse.risk, scratch)?;
+                .step(value + 1, (y - v).abs(), &mut self.pulse.risk, scratch)?;
         }
-        let miss = self
-            .pool
-            .step(state.value, y, &mut self.pulse.value, scratch)?;
+        let miss = self.pool.step(value, y, &mut self.pulse.value, scratch)?;
         self.last_self_value_miss =
             Some(
                 self.pool
                     .step(self.self_value, miss, &mut self.pulse.self_model, scratch)?,
             );
-        state.outcomes += 1;
         Ok(())
     }
 
@@ -763,22 +882,7 @@ impl Epi {
     }
 
     pub fn risk(&self, key: u64) -> Result<Option<f64>, EpiError> {
-        let Some(state) = self.keys.get(&key) else {
-            return Ok(None);
-        };
-        let id = state.risk;
-        let Some(forecast) = self.pool.forecast(id) else {
-            return Ok(None);
-        };
-        let (low, high) = (self.pool.min_seen[id], self.pool.max_seen[id]);
-        let lattice = &self.pool.lattices[id];
-        let maximum = lattice
-            .anchors()
-            .iter()
-            .zip(lattice.mu())
-            .filter_map(|(&yes, &mu)| yes.then_some(low + mu * (high - low)))
-            .max_by(|&a, &b| ascending(a, b));
-        Ok(Some(maximum.unwrap_or(forecast)))
+        Ok(self.keys.get(&key).and_then(|state| state.risk))
     }
 
     pub fn outcomes(&self, key: u64) -> u64 {
@@ -789,25 +893,27 @@ impl Epi {
         if candidates.is_empty() {
             return Err(EpiError::EmptyCandidates);
         }
-        let mut estimates = BTreeMap::new();
-        let mut values = Vec::new();
-        let mut risks = Vec::new();
-        for &key in self.keys.keys() {
-            let v = self.value(key)?;
-            let r = if self.risk { self.risk(key)? } else { None };
+        let estimate = |state: &KeyState| {
+            (
+                self.pool.forecast(state.value),
+                state.risk.filter(|_| self.risk),
+            )
+        };
+        let mut values = Vec::with_capacity(self.keys.len());
+        let mut risks = Vec::with_capacity(self.keys.len());
+        for state in self.keys.values() {
+            let (v, r) = estimate(state);
             values.extend(v);
             risks.extend(r);
-            estimates.insert(key, (v, r));
         }
         let v_fill = median(&mut values).unwrap_or(0.0);
         let rho_fill = median(&mut risks).unwrap_or(0.0);
         let score = |key| {
-            let (v, r) = estimates.get(&key).copied().unwrap_or_default();
-            (
-                v.unwrap_or(v_fill) - r.unwrap_or(rho_fill),
-                self.outcomes(key),
-                key,
-            )
+            let ((v, r), outcomes) = self
+                .keys
+                .get(&key)
+                .map_or(((None, None), 0), |state| (estimate(state), state.outcomes));
+            (v.unwrap_or(v_fill) - r.unwrap_or(rho_fill), outcomes, key)
         };
         let mut best = score(candidates[0]);
         for &key in &candidates[1..] {
@@ -826,7 +932,7 @@ impl Epi {
     }
 
     pub fn risk_lattice(&self, key: u64) -> Option<&PD0Lattice> {
-        Some(&self.pool.lattices[self.keys.get(&key)?.risk])
+        Some(&self.pool.lattices[self.keys.get(&key)?.value + 1])
     }
 
     pub fn pulse(&self) -> Pulse {
@@ -879,6 +985,18 @@ mod tests {
         });
         assert_eq!(epi.bindings(), expected);
         assert_eq!(epi.pair_bindings().count(), channels * (channels - 1) / 2);
+    }
+
+    #[test]
+    fn cached_risk_tracks_every_risk_probe() {
+        let mut epi = Epi::with_resolution(1, 16).unwrap();
+        for (t, key) in [1, 2, 1, 1, 2, 16, 1, 16, 2].into_iter().enumerate() {
+            epi.record_outcome(key, (t * t) as f64).unwrap();
+            for state in epi.keys.values() {
+                assert_eq!(state.risk, epi.pool.ceiling(state.value + 1));
+            }
+        }
+        assert!(epi.risk(1).unwrap().is_some());
     }
 
     #[test]
