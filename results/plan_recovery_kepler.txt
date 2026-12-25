@@ -1,0 +1,89 @@
+SPQD SHA256 2a000b5901bf5b49a683c01b30e9164103dd29b60b308b5bc49a852206824e44
+q11_0 plans 11 {'cover_pairs': 55, 'bindings': 50000, 'censored_plan_bindings': 135928, 'observed_pairs': 55, 'reversing_pairs': 55, 'twofold_pairs': 41}
+q11_1 plans 8 {'cover_pairs': 28, 'bindings': 50000, 'censored_plan_bindings': 144986, 'observed_pairs': 28, 'reversing_pairs': 28, 'twofold_pairs': 24}
+q11_2 plans 8 {'cover_pairs': 28, 'bindings': 50000, 'censored_plan_bindings': 100943, 'observed_pairs': 28, 'reversing_pairs': 28, 'twofold_pairs': 25}
+q12_0 plans 13 {'cover_pairs': 78, 'bindings': 50000, 'censored_plan_bindings': 170014, 'observed_pairs': 78, 'reversing_pairs': 78, 'twofold_pairs': 78}
+q12_1 plans 12 {'cover_pairs': 66, 'bindings': 50000, 'censored_plan_bindings': 133830, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 66}
+q12_2 plans 12 {'cover_pairs': 66, 'bindings': 50000, 'censored_plan_bindings': 131953, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 54}
+q12_3 plans 10 {'cover_pairs': 45, 'bindings': 50000, 'censored_plan_bindings': 47677, 'observed_pairs': 45, 'reversing_pairs': 45, 'twofold_pairs': 45}
+q12_4 plans 9 {'cover_pairs': 36, 'bindings': 50000, 'censored_plan_bindings': 49588, 'observed_pairs': 36, 'reversing_pairs': 36, 'twofold_pairs': 34}
+q12_5 plans 13 {'cover_pairs': 78, 'bindings': 50000, 'censored_plan_bindings': 137694, 'observed_pairs': 78, 'reversing_pairs': 78, 'twofold_pairs': 64}
+q12_6 plans 9 {'cover_pairs': 36, 'bindings': 50000, 'censored_plan_bindings': 88315, 'observed_pairs': 36, 'reversing_pairs': 36, 'twofold_pairs': 36}
+q12_7 plans 10 {'cover_pairs': 45, 'bindings': 50000, 'censored_plan_bindings': 129913, 'observed_pairs': 45, 'reversing_pairs': 45, 'twofold_pairs': 40}
+q12_8 plans 8 {'cover_pairs': 28, 'bindings': 50000, 'censored_plan_bindings': 53088, 'observed_pairs': 28, 'reversing_pairs': 28, 'twofold_pairs': 24}
+q13_0 plans 16 {'cover_pairs': 120, 'bindings': 50000, 'censored_plan_bindings': 165971, 'observed_pairs': 120, 'reversing_pairs': 120, 'twofold_pairs': 120}
+q13_1 plans 14 {'cover_pairs': 91, 'bindings': 50000, 'censored_plan_bindings': 141344, 'observed_pairs': 91, 'reversing_pairs': 91, 'twofold_pairs': 77}
+q13_2 plans 14 {'cover_pairs': 91, 'bindings': 50000, 'censored_plan_bindings': 112065, 'observed_pairs': 91, 'reversing_pairs': 91, 'twofold_pairs': 74}
+q13_3 plans 11 {'cover_pairs': 55, 'bindings': 50000, 'censored_plan_bindings': 83326, 'observed_pairs': 55, 'reversing_pairs': 55, 'twofold_pairs': 46}
+q13_4 plans 12 {'cover_pairs': 66, 'bindings': 36940, 'censored_plan_bindings': 54066, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 43}
+q13_5 plans 12 {'cover_pairs': 66, 'bindings': 50000, 'censored_plan_bindings': 107521, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 47}
+q13_6 plans 11 {'cover_pairs': 55, 'bindings': 50000, 'censored_plan_bindings': 150122, 'observed_pairs': 55, 'reversing_pairs': 55, 'twofold_pairs': 50}
+q13_7 plans 13 {'cover_pairs': 78, 'bindings': 50000, 'censored_plan_bindings': 123872, 'observed_pairs': 78, 'reversing_pairs': 78, 'twofold_pairs': 61}
+q13_8 plans 12 {'cover_pairs': 66, 'bindings': 50000, 'censored_plan_bindings': 123116, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 43}
+q14_0 plans 12 {'cover_pairs': 66, 'bindings': 50000, 'censored_plan_bindings': 176487, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 55}
+q14_1 plans 10 {'cover_pairs': 45, 'bindings': 50000, 'censored_plan_bindings': 132803, 'observed_pairs': 45, 'reversing_pairs': 45, 'twofold_pairs': 40}
+q14_10 plans 12 {'cover_pairs': 66, 'bindings': 50000, 'censored_plan_bindings': 119971, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 65}
+q14_2 plans 14 {'cover_pairs': 91, 'bindings': 50000, 'censored_plan_bindings': 108708, 'observed_pairs': 91, 'reversing_pairs': 91, 'twofold_pairs': 87}
+q14_3 plans 12 {'cover_pairs': 66, 'bindings': 50000, 'censored_plan_bindings': 130784, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 46}
+q14_4 plans 14 {'cover_pairs': 91, 'bindings': 50000, 'censored_plan_bindings': 117121, 'observed_pairs': 91, 'reversing_pairs': 91, 'twofold_pairs': 82}
+q14_5 plans 14 {'cover_pairs': 91, 'bindings': 50000, 'censored_plan_bindings': 110517, 'observed_pairs': 91, 'reversing_pairs': 91, 'twofold_pairs': 64}
+q14_6 plans 12 {'cover_pairs': 66, 'bindings': 50000, 'censored_plan_bindings': 110223, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 37}
+q14_7 plans 15 {'cover_pairs': 105, 'bindings': 50000, 'censored_plan_bindings': 108322, 'observed_pairs': 105, 'reversing_pairs': 105, 'twofold_pairs': 77}
+q14_8 plans 9 {'cover_pairs': 36, 'bindings': 50000, 'censored_plan_bindings': 134931, 'observed_pairs': 36, 'reversing_pairs': 36, 'twofold_pairs': 29}
+q14_9 plans 13 {'cover_pairs': 78, 'bindings': 50000, 'censored_plan_bindings': 122058, 'observed_pairs': 78, 'reversing_pairs': 78, 'twofold_pairs': 69}
+q15_0 plans 6 {'cover_pairs': 15, 'bindings': 50000, 'censored_plan_bindings': 3594, 'observed_pairs': 15, 'reversing_pairs': 15, 'twofold_pairs': 12}
+q15_1 plans 1 {'cover_pairs': 0, 'bindings': 50000, 'censored_plan_bindings': 14468, 'observed_pairs': 0, 'reversing_pairs': 0, 'twofold_pairs': 0}
+q15_2 plans 2 {'cover_pairs': 1, 'bindings': 50000, 'censored_plan_bindings': 30157, 'observed_pairs': 1, 'reversing_pairs': 1, 'twofold_pairs': 0}
+q16_0 plans 8 {'cover_pairs': 28, 'bindings': 49974, 'censored_plan_bindings': 77310, 'observed_pairs': 28, 'reversing_pairs': 28, 'twofold_pairs': 7}
+q16_1 plans 5 {'cover_pairs': 10, 'bindings': 49454, 'censored_plan_bindings': 43775, 'observed_pairs': 10, 'reversing_pairs': 10, 'twofold_pairs': 4}
+q16_2 plans 7 {'cover_pairs': 21, 'bindings': 50000, 'censored_plan_bindings': 37519, 'observed_pairs': 21, 'reversing_pairs': 21, 'twofold_pairs': 2}
+q1_0 plans 5 {'cover_pairs': 10, 'bindings': 50000, 'censored_plan_bindings': 556, 'observed_pairs': 10, 'reversing_pairs': 10, 'twofold_pairs': 3}
+q20_0 plans 11 {'cover_pairs': 55, 'bindings': 50000, 'censored_plan_bindings': 223839, 'observed_pairs': 55, 'reversing_pairs': 55, 'twofold_pairs': 51}
+q20_1 plans 12 {'cover_pairs': 66, 'bindings': 50000, 'censored_plan_bindings': 219571, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 62}
+q20_2 plans 5 {'cover_pairs': 10, 'bindings': 50000, 'censored_plan_bindings': 80814, 'observed_pairs': 10, 'reversing_pairs': 10, 'twofold_pairs': 8}
+q20_3 plans 11 {'cover_pairs': 55, 'bindings': 50000, 'censored_plan_bindings': 183936, 'observed_pairs': 55, 'reversing_pairs': 55, 'twofold_pairs': 51}
+q20_4 plans 11 {'cover_pairs': 55, 'bindings': 50000, 'censored_plan_bindings': 209293, 'observed_pairs': 55, 'reversing_pairs': 55, 'twofold_pairs': 53}
+q20_5 plans 6 {'cover_pairs': 15, 'bindings': 50000, 'censored_plan_bindings': 75718, 'observed_pairs': 15, 'reversing_pairs': 15, 'twofold_pairs': 13}
+q21_0 plans 10 {'cover_pairs': 45, 'bindings': 50000, 'censored_plan_bindings': 222162, 'observed_pairs': 45, 'reversing_pairs': 44, 'twofold_pairs': 39}
+q21_1 plans 8 {'cover_pairs': 28, 'bindings': 50000, 'censored_plan_bindings': 81194, 'observed_pairs': 28, 'reversing_pairs': 28, 'twofold_pairs': 24}
+q21_2 plans 10 {'cover_pairs': 45, 'bindings': 50000, 'censored_plan_bindings': 91284, 'observed_pairs': 45, 'reversing_pairs': 45, 'twofold_pairs': 34}
+q21_3 plans 9 {'cover_pairs': 36, 'bindings': 50000, 'censored_plan_bindings': 192535, 'observed_pairs': 36, 'reversing_pairs': 36, 'twofold_pairs': 32}
+q24_0 plans 7 {'cover_pairs': 21, 'bindings': 50000, 'observed_pairs': 21, 'reversing_pairs': 21, 'twofold_pairs': 0}
+q24_1 plans 6 {'cover_pairs': 15, 'bindings': 50000, 'observed_pairs': 15, 'reversing_pairs': 12, 'twofold_pairs': 0}
+q24_2 plans 6 {'cover_pairs': 15, 'bindings': 50000, 'observed_pairs': 15, 'reversing_pairs': 15, 'twofold_pairs': 4}
+q25_0 plans 6 {'cover_pairs': 15, 'bindings': 50000, 'observed_pairs': 15, 'reversing_pairs': 14, 'twofold_pairs': 1}
+q25_1 plans 6 {'cover_pairs': 15, 'bindings': 50000, 'observed_pairs': 15, 'reversing_pairs': 15, 'twofold_pairs': 1}
+q25_2 plans 6 {'cover_pairs': 15, 'bindings': 50000, 'observed_pairs': 15, 'reversing_pairs': 15, 'twofold_pairs': 8}
+q25_3 plans 2 {'cover_pairs': 1, 'bindings': 48880, 'censored_plan_bindings': 18463, 'observed_pairs': 1, 'reversing_pairs': 1, 'twofold_pairs': 1}
+q25_4 plans 6 {'cover_pairs': 15, 'bindings': 50000, 'observed_pairs': 15, 'reversing_pairs': 12, 'twofold_pairs': 0}
+q27_0 plans 5 {'cover_pairs': 10, 'bindings': 50000, 'observed_pairs': 10, 'reversing_pairs': 10, 'twofold_pairs': 1}
+q28_0 plans 3 {'cover_pairs': 3, 'bindings': 50000, 'observed_pairs': 3, 'reversing_pairs': 3, 'twofold_pairs': 0}
+q29_0 plans 21 {'cover_pairs': 210, 'bindings': 21509, 'censored_plan_bindings': 10228, 'observed_pairs': 210, 'reversing_pairs': 210, 'twofold_pairs': 109}
+q31_0 plans 12 {'cover_pairs': 66, 'bindings': 50000, 'censored_plan_bindings': 373170, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 65}
+q31_1 plans 10 {'cover_pairs': 45, 'bindings': 50000, 'censored_plan_bindings': 324829, 'observed_pairs': 45, 'reversing_pairs': 45, 'twofold_pairs': 44}
+q31_2 plans 9 {'cover_pairs': 36, 'bindings': 32020, 'censored_plan_bindings': 145894, 'observed_pairs': 36, 'reversing_pairs': 36, 'twofold_pairs': 36}
+q31_3 plans 15 {'cover_pairs': 105, 'bindings': 50000, 'censored_plan_bindings': 327124, 'observed_pairs': 105, 'reversing_pairs': 105, 'twofold_pairs': 98}
+q32_0 plans 5 {'cover_pairs': 10, 'bindings': 50000, 'censored_plan_bindings': 50285, 'observed_pairs': 10, 'reversing_pairs': 10, 'twofold_pairs': 10}
+q32_1 plans 8 {'cover_pairs': 28, 'bindings': 50000, 'censored_plan_bindings': 124353, 'observed_pairs': 28, 'reversing_pairs': 28, 'twofold_pairs': 26}
+q32_2 plans 5 {'cover_pairs': 10, 'bindings': 50000, 'censored_plan_bindings': 18527, 'observed_pairs': 10, 'reversing_pairs': 10, 'twofold_pairs': 8}
+q32_3 plans 7 {'cover_pairs': 21, 'bindings': 50000, 'censored_plan_bindings': 79005, 'observed_pairs': 21, 'reversing_pairs': 21, 'twofold_pairs': 18}
+q32_4 plans 4 {'cover_pairs': 6, 'bindings': 50000, 'censored_plan_bindings': 49905, 'observed_pairs': 6, 'reversing_pairs': 6, 'twofold_pairs': 6}
+q32_5 plans 9 {'cover_pairs': 36, 'bindings': 50000, 'censored_plan_bindings': 65426, 'observed_pairs': 36, 'reversing_pairs': 36, 'twofold_pairs': 30}
+q32_6 plans 12 {'cover_pairs': 66, 'bindings': 50000, 'censored_plan_bindings': 104781, 'observed_pairs': 66, 'reversing_pairs': 66, 'twofold_pairs': 58}
+q33_0 plans 4 {'cover_pairs': 6, 'bindings': 50000, 'censored_plan_bindings': 114019, 'observed_pairs': 6, 'reversing_pairs': 6, 'twofold_pairs': 6}
+q33_1 plans 7 {'cover_pairs': 21, 'bindings': 50000, 'censored_plan_bindings': 183857, 'observed_pairs': 21, 'reversing_pairs': 21, 'twofold_pairs': 21}
+q33_2 plans 3 {'cover_pairs': 3, 'bindings': 50000, 'censored_plan_bindings': 76406, 'observed_pairs': 3, 'reversing_pairs': 3, 'twofold_pairs': 3}
+q33_3 plans 2 {'cover_pairs': 1, 'bindings': 50000, 'censored_plan_bindings': 37396, 'observed_pairs': 1, 'reversing_pairs': 1, 'twofold_pairs': 1}
+q33_4 plans 4 {'cover_pairs': 6, 'bindings': 50000, 'censored_plan_bindings': 118042, 'observed_pairs': 6, 'reversing_pairs': 6, 'twofold_pairs': 6}
+q33_5 plans 2 {'cover_pairs': 1, 'bindings': 50000, 'censored_plan_bindings': 20832, 'observed_pairs': 1, 'reversing_pairs': 1, 'twofold_pairs': 1}
+q33_6 plans 2 {'cover_pairs': 1, 'bindings': 50000, 'censored_plan_bindings': 20551, 'observed_pairs': 1, 'reversing_pairs': 1, 'twofold_pairs': 1}
+q33_7 plans 1 {'cover_pairs': 0, 'bindings': 50000, 'observed_pairs': 0, 'reversing_pairs': 0, 'twofold_pairs': 0}
+q34_0 plans 6 {'cover_pairs': 15, 'bindings': 50000, 'censored_plan_bindings': 174114, 'observed_pairs': 15, 'reversing_pairs': 15, 'twofold_pairs': 14}
+q34_1 plans 9 {'cover_pairs': 36, 'bindings': 50000, 'censored_plan_bindings': 218599, 'observed_pairs': 36, 'reversing_pairs': 36, 'twofold_pairs': 36}
+q34_2 plans 4 {'cover_pairs': 6, 'bindings': 50000, 'censored_plan_bindings': 91405, 'observed_pairs': 6, 'reversing_pairs': 6, 'twofold_pairs': 5}
+q36_0 plans 2 {'cover_pairs': 1, 'bindings': 50000, 'censored_plan_bindings': 43020, 'default_timeout': 101, 'observed_pairs': 1, 'reversing_pairs': 1, 'twofold_pairs': 1}
+q36_2 plans 4 {'cover_pairs': 6, 'bindings': 50000, 'censored_plan_bindings': 123626, 'observed_pairs': 6, 'reversing_pairs': 6, 'twofold_pairs': 5}
+q37_2 plans 2 {'cover_pairs': 1, 'bindings': 50000, 'censored_plan_bindings': 44837, 'observed_pairs': 1, 'reversing_pairs': 1, 'twofold_pairs': 1}
+q4_0 plans 11 {'cover_pairs': 55, 'bindings': 50000, 'censored_plan_bindings': 5499, 'observed_pairs': 55, 'reversing_pairs': 55, 'twofold_pairs': 24}
+q9_0 plans 11 {'cover_pairs': 55, 'bindings': 50000, 'censored_plan_bindings': 115074, 'observed_pairs': 55, 'reversing_pairs': 55, 'twofold_pairs': 37}
+All templates {'cover_pairs': 3551, 'bindings': 4288777, 'censored_plan_bindings': 8624249, 'observed_pairs': 3551, 'reversing_pairs': 3543, 'twofold_pairs': 2824, 'templates': 87, 'multi_plan': 85, 'with_observed_pair': 85, 'with_reversal': 85, 'with_twofold': 80, 'default_timeout': 101}

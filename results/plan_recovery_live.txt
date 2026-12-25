@@ -1,0 +1,30 @@
+PostgreSQL 16.2 on x86_64-pc-mingw64, compiled by gcc.exe (x86_64-posix-seh-rev2, Built by MinGW-W64 project) 12.2.0, 64-bit
+Live | 2048 requests per trial; comparisons take effect two requests later
+Overlap counts intersecting EXPLAIN client calls. CPU = shadow backend ms/request.
+Foreground server ms: mean, p99, worst 21 mean. Cycle = wall ms/request excluding loads.
+seed policy         checks overlap      CPU     mean      p99    tail1    cycle
+   4 default            0       0    0.000    8.646   15.439   16.288    9.543
+   4 audit/epi        117     117    0.572    7.960   14.744   17.535    9.386
+   4 audit/last       117     117    0.580    4.816   17.570   28.362    6.111
+   4 change/last      121     121    0.648    4.654   17.514   28.466    5.865
+   4 delta/last        82      82    0.412    4.740   17.978   28.806    5.907
+   4 16/last          128     127    0.664    5.276   32.692   34.815    6.613
+   4 first/cache       16      16    0.053    4.325   13.365   21.884    5.090
+   5 first/cache       16      16    0.069    4.335   13.847   22.795    5.095
+   5 16/last          128     128    0.671    4.997   31.709   32.409    6.208
+   5 delta/last        88      87    0.374    4.700   18.169   27.842    5.813
+   5 change/last      128     127    0.603    4.709   18.400   29.465    5.943
+   5 audit/last       114     113    0.671    4.583   17.128   27.066    5.831
+   5 audit/epi        114     113    0.656    8.213   14.812   18.253    9.575
+   5 default            0       0    0.000    8.325   14.024   16.211    9.177
+
+Incomplete sensitivity: disk full during seed 4 first/cache. Only two completed trials follow.
+PostgreSQL 16.2 on x86_64-pc-mingw64, compiled by gcc.exe (x86_64-posix-seh-rev2, Built by MinGW-W64 project) 12.2.0, 64-bit
+Sensitivity | new binomial count per request at the same expected levels
+Live | 2048 requests per trial; comparisons take effect two requests later
+Overlap counts intersecting EXPLAIN client calls. CPU = shadow backend ms/request.
+Foreground server ms: mean, p99, worst 21 mean. Cycle = wall ms/request excluding loads.
+seed policy         checks overlap      CPU     mean      p99    tail1    cycle
+Seed 4: 712 distinct counts
+   4 audit/last       115     115    0.511    5.321   18.692   29.923    6.657
+   4 delta/last       133     133    0.587    4.905   17.256   28.466    6.141

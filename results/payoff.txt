@@ -1,0 +1,206 @@
+6 anonymous channels; paired outcomes in training only. Frozen held-out rules.
+Regret = cost above faster action per test row (PG in ms). Lower is better.
+use: nonconstant; exact: planted inputs; both: exact and better than training-best fixed.
+W/T/L: paired held-out regret vs training-best fixed. Null has no planted inputs.
+*: both chronological training halves must independently pick the same inputs
+and direction as the full rule. Otherwise use the training-best fixed action.
+
+single 0-19 | 20 trials; 256 train, 256 test
+method      regret   use exact  both     W/T/L
+fixed     0.053328     0     0     0   0/20/ 0
+router    0.180905     0     0     0   1/ 9/10
+epi-one   0.003329    14    14    14  14/ 6/ 0
+mean-one  0.002927    14    14    14  14/ 6/ 0
+epi       0.003329    14    14    14  14/ 6/ 0
+epi-avg   0.002751    14    14    14  14/ 6/ 0
+mean      0.002927    14    14    14  14/ 6/ 0
+stump     0.000002    20    20    20  20/ 0/ 0
+epi*      0.003329    14    14    14  14/ 6/ 0
+epi-avg*  0.002751    14    14    14  14/ 6/ 0
+mean*     0.002927    14    14    14  14/ 6/ 0
+stump*    0.000005    19    19    19  19/ 1/ 0
+epi vs matched mean W/T/L: 4 8 8
+
+xor 0-19 | 20 trials; 256 train, 256 test
+method      regret   use exact  both     W/T/L
+fixed     0.497852     0     0     0   0/20/ 0
+router    0.500586     0     0     0   4/14/ 2
+epi-one   0.501563    15     0     0   5/ 7/ 8
+mean-one  0.498242    15     0     0   7/ 6/ 7
+epi       0.168555    20    20    20  20/ 0/ 0
+epi-avg   0.167383    20    20    20  20/ 0/ 0
+mean      0.167773    20    20    20  20/ 0/ 0
+stump     0.171094    20    20    20  20/ 0/ 0
+epi*      0.168555    20    20    20  20/ 0/ 0
+epi-avg*  0.167383    20    20    20  20/ 0/ 0
+mean*     0.167773    20    20    20  20/ 0/ 0
+stump*    0.171094    20    20    20  20/ 0/ 0
+epi vs matched mean W/T/L: 7 5 8
+
+order 0-19 | 20 trials; 256 train, 256 test
+method      regret   use exact  both     W/T/L
+fixed     0.166941     0     0     0   0/20/ 0
+router    0.164860     0     0     0   3/13/ 4
+epi-one   0.044380    20     0     0  20/ 0/ 0
+mean-one  0.043321    20     0     0  20/ 0/ 0
+epi       0.044380    20     0     0  20/ 0/ 0
+epi-avg   0.043867    20     0     0  20/ 0/ 0
+mean      0.043321    20     0     0  20/ 0/ 0
+stump     0.045728    20     0     0  20/ 0/ 0
+epi*      0.106581    10     0     0  10/10/ 0
+epi-avg*  0.100449    11     0     0  11/ 9/ 0
+mean*     0.127996     6     0     0   6/14/ 0
+stump*    0.108799    10     0     0  10/10/ 0
+epi vs matched mean W/T/L: 10 1 9
+
+null 0-19 | 20 trials; 256 train, 256 test
+method      regret   use exact  both     W/T/L
+fixed     0.509570     0     -     -   0/20/ 0
+router    0.500195     0     -     -   5/13/ 2
+epi-one   0.512695    12     -     -   7/ 9/ 4
+mean-one  0.508398    15     -     -   8/ 7/ 5
+epi       0.507031    18     -     -   9/ 3/ 8
+epi-avg   0.494922    16     -     -  11/ 4/ 5
+mean      0.507227    18     -     -   9/ 3/ 8
+stump     0.512695    20     -     -  11/ 0/ 9
+epi*      0.509570     0     -     -   0/20/ 0
+epi-avg*  0.509570     0     -     -   0/20/ 0
+mean*     0.509570     0     -     -   0/20/ 0
+stump*    0.509570     0     -     -   0/20/ 0
+epi vs matched mean W/T/L: 8 2 10
+
+single 20-39 | 20 trials; 256 train, 256 test
+method      regret   use exact  both     W/T/L
+fixed     0.047123     0     0     0   0/20/ 0
+router    0.116736     0     0     0   0/14/ 6
+epi-one   0.005576    16    16    16  16/ 4/ 0
+mean-one  0.004392    16    16    16  16/ 4/ 0
+epi       0.005576    16    16    16  16/ 4/ 0
+epi-avg   0.004268    16    16    16  16/ 4/ 0
+mean      0.004392    16    16    16  16/ 4/ 0
+stump     0.000003    20    20    20  20/ 0/ 0
+epi*      0.006872    15    15    15  15/ 5/ 0
+epi-avg*  0.005394    15    15    15  15/ 5/ 0
+mean*     0.004392    16    16    16  16/ 4/ 0
+stump*    0.000003    20    20    20  20/ 0/ 0
+epi vs matched mean W/T/L: 7 5 8
+
+xor 20-39 | 20 trials; 256 train, 256 test
+method      regret   use exact  both     W/T/L
+fixed     0.489648     0     0     0   0/20/ 0
+router    0.494727     0     0     0   3/13/ 4
+epi-one   0.504492    16     0     0   5/ 4/11
+mean-one  0.493164    13     0     0   7/ 8/ 5
+epi       0.176953    20    20    20  20/ 0/ 0
+epi-avg   0.173437    20    20    20  20/ 0/ 0
+mean      0.172070    20    20    20  20/ 0/ 0
+stump     0.178125    20    20    20  20/ 0/ 0
+epi*      0.176953    20    20    20  20/ 0/ 0
+epi-avg*  0.173437    20    20    20  20/ 0/ 0
+mean*     0.172070    20    20    20  20/ 0/ 0
+stump*    0.178125    20    20    20  20/ 0/ 0
+epi vs matched mean W/T/L: 6 2 12
+
+order 20-39 | 20 trials; 256 train, 256 test
+method      regret   use exact  both     W/T/L
+fixed     0.166118     0     0     0   0/20/ 0
+router    0.165341     0     0     0   3/15/ 2
+epi-one   0.045847    20     0     0  20/ 0/ 0
+mean-one  0.043935    20     0     0  20/ 0/ 0
+epi       0.045847    20     0     0  20/ 0/ 0
+epi-avg   0.043725    20     0     0  20/ 0/ 0
+mean      0.043935    20     0     0  20/ 0/ 0
+stump     0.045190    20     0     0  20/ 0/ 0
+epi*      0.099700    11     0     0  11/ 9/ 0
+epi-avg*  0.113786     9     0     0   9/11/ 0
+mean*     0.094794    12     0     0  12/ 8/ 0
+stump*    0.119730     8     0     0   8/12/ 0
+epi vs matched mean W/T/L: 9 1 10
+
+null 20-39 | 20 trials; 256 train, 256 test
+method      regret   use exact  both     W/T/L
+fixed     0.483203     0     -     -   0/20/ 0
+router    0.497656     0     -     -   3/14/ 3
+epi-one   0.492383    14     -     -   3/ 9/ 8
+mean-one  0.499023    17     -     -   5/ 3/12
+epi       0.492578    20     -     -   8/ 1/11
+epi-avg   0.487500    20     -     -  10/ 0/10
+mean      0.496484    20     -     -   7/ 1/12
+stump     0.493164    20     -     -  10/ 0/10
+epi*      0.483203     0     -     -   0/20/ 0
+epi-avg*  0.489453     1     -     -   0/19/ 1
+mean*     0.483203     0     -     -   0/20/ 0
+stump*    0.484375     1     -     -   0/19/ 1
+epi vs matched mean W/T/L: 10 0 10
+
+pg0->1 | 4 trials; 2047 train, 2047 test
+method      regret   use exact  both     W/T/L
+fixed     1.718430     0     0     0   0/ 4/ 0
+router    4.290845     0     0     0   0/ 0/ 4
+epi-one   1.579396     4     4     3   3/ 0/ 1
+mean-one  0.135678     4     4     4   4/ 0/ 0
+epi       1.936468     4     2     1   3/ 0/ 1
+epi-avg   0.145065     4     4     4   4/ 0/ 0
+mean      0.135678     4     4     4   4/ 0/ 0
+stump     0.155591     4     4     4   4/ 0/ 0
+epi*      1.718430     0     0     0   0/ 4/ 0
+epi-avg*  1.322340     1     1     1   1/ 3/ 0
+mean*     0.925655     2     2     2   2/ 2/ 0
+stump*    0.155591     4     4     4   4/ 0/ 0
+epi vs matched mean W/T/L: 0 1 3
+seed 0, true input 4, split i:j/low-action/cut (0 = origin):
+  epi      0:4/1/7086.74        regret=5.874429
+  epi-avg  0:4/0/6423.02        regret=0.134069
+  mean     0:4/0/6729.37        regret=0.134069
+  stump    0:4/0/12288.00       regret=0.179209
+seed 1, true input 6, split i:j/low-action/cut (0 = origin):
+  epi      1:6/0/8839.40        regret=0.871462
+  epi-avg  0:6/0/7128.86        regret=0.148917
+  mean     0:6/0/6872.67        regret=0.148917
+  stump    0:6/0/12288.00       regret=0.183427
+seed 2, true input 2, split i:j/low-action/cut (0 = origin):
+  epi      0:2/0/5186.54        regret=0.131690
+  epi-avg  0:2/0/8466.68        regret=0.169237
+  mean     0:2/0/6853.38        regret=0.131690
+  stump    0:2/0/6144.00        regret=0.131690
+seed 3, true input 4, split i:j/low-action/cut (0 = origin):
+  epi      3:4/0/10625.51       regret=0.868292
+  epi-avg  0:4/0/5480.18        regret=0.128037
+  mean     0:4/0/7188.04        regret=0.128037
+  stump    0:4/0/6144.00        regret=0.128037
+
+pg1->0 | 4 trials; 2047 train, 2047 test
+method      regret   use exact  both     W/T/L
+fixed     1.723386     0     0     0   0/ 4/ 0
+router    4.529920     0     0     0   0/ 0/ 4
+epi-one   1.643685     4     4     3   3/ 0/ 1
+mean-one  0.161565     4     4     4   4/ 0/ 0
+epi       2.241202     4     1     0   3/ 0/ 1
+epi-avg   0.163778     4     4     4   4/ 0/ 0
+mean      0.161565     4     4     4   4/ 0/ 0
+stump     0.161565     4     4     4   4/ 0/ 0
+epi*      1.723386     0     0     0   0/ 4/ 0
+epi-avg*  1.333070     1     1     1   1/ 3/ 0
+mean*     1.333070     1     1     1   1/ 3/ 0
+stump*    0.161565     4     4     4   4/ 0/ 0
+epi vs matched mean W/T/L: 0 0 4
+seed 0, true input 4, split i:j/low-action/cut (0 = origin):
+  epi      0:4/1/6823.70        regret=6.090605
+  epi-avg  0:4/0/5966.84        regret=0.162123
+  mean     0:4/0/6693.73        regret=0.162123
+  stump    0:4/0/6144.00        regret=0.162123
+seed 1, true input 6, split i:j/low-action/cut (0 = origin):
+  epi      1:6/0/7886.04        regret=0.965071
+  epi-avg  0:6/0/7128.79        regret=0.176193
+  mean     0:6/0/6794.85        regret=0.176193
+  stump    0:6/0/6144.00        regret=0.176193
+seed 2, true input 2, split i:j/low-action/cut (0 = origin):
+  epi      2:3/0/6936.95        regret=1.070492
+  epi-avg  0:2/0/8544.50        regret=0.165304
+  mean     0:2/0/6990.02        regret=0.156453
+  stump    0:2/0/6144.00        regret=0.156453
+seed 3, true input 4, split i:j/low-action/cut (0 = origin):
+  epi      3:4/0/10605.84       regret=0.838638
+  epi-avg  0:4/0/5293.86        regret=0.151489
+  mean     0:4/0/6859.24        regret=0.151489
+  stump    0:4/0/6144.00        regret=0.151489
